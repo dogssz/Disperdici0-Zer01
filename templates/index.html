@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3>Meus alimentos (somente no seu dispositivo)</h3>
+
+<div id="items-list" class="list-group mb-4"></div>
+
+<a href="/add" class="btn btn-success">Cadastrar novo alimento</a>
+
+<script>
+function renderItems() {
+    const list = document.getElementById("items-list");
+    const items = loadItems();
+
+    list.innerHTML = "";
+
+    if (items.length === 0) {
+        list.innerHTML = `<div class="alert alert-info">Nenhum alimento cadastrado ainda.</div>`;
+        return;
+    }
+
+    items.forEach((it, i) => {
+        const html = `
+        <div class="list-group-item d-flex justify-content-between">
+            <div>
+                <div class="fw-bold">${it.name}</div>
+                <small>Quantidade: ${it.quantity || "-"}</small><br>
+                <small>Categoria: ${it.category || "-"}</small><br>
+                <small>Validade: ${it.expiry_date || "-"}</small><br>
+                <small>${it.notes || ""}</small>
+            </div>
+
+            <div class="text-end">
+                <a href="/edit/${i}" class="btn btn-sm btn-outline-secondary">Editar</a>
+                <button onclick="deleteItem(${i})" class="btn btn-sm btn-outline-danger mt-1">Remover</button>
+            </div>
+        </div>`;
+        list.innerHTML += html;
+    });
+}
+
+function deleteItem(index) {
+    const items = loadItems();
+    items.splice(index, 1);
+    saveItems(items);
+    renderItems();
+}
+
+document.addEventListener("DOMContentLoaded", renderItems);
+</script>
+
+{% endblock %}
